@@ -27,8 +27,8 @@ public class DatabaseService
         command.CommandText = @"
             CREATE TABLE IF NOT EXISTS Transactions (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                AccountId INTEGER NOT NULL,
                 Date TEXT NOT NULL,
-                Account TEXT NOT NULL,
                 Amount REAL NOT NULL,
                 Description TEXT
             )";
@@ -52,8 +52,8 @@ public class DatabaseService
             transactions.Add(new Transaction
             {
                 Id = reader.GetInt32(0),
-                Date = reader.GetString(1),
-                Account = reader.GetString(2),
+                AccountId = reader.GetInt32(1),
+                Date = reader.GetString(2),
                 Amount = reader.GetDecimal(3),
                 Description = reader.IsDBNull(4) ? null : reader.GetString(4)
             });
@@ -68,9 +68,9 @@ public class DatabaseService
 
         connection.Open();
         SqliteCommand? command = connection.CreateCommand();
-        command.CommandText = "INSERT INTO Transactions (Date, Account, Amount, Description) VALUES ($date, $account, $amount, $description)";
+        command.CommandText = "INSERT INTO Transactions (AccountId, Date, Amount, Description) VALUES ($accountId, $date, $amount, $description)";
+        command.Parameters.AddWithValue("$accountId", transaction.AccountId);
         command.Parameters.AddWithValue("$date", transaction.Date);
-        command.Parameters.AddWithValue("$account", transaction.Account);
         command.Parameters.AddWithValue("$amount", transaction.Amount);
         command.Parameters.AddWithValue("$description", transaction.Description);
 

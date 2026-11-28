@@ -12,5 +12,6 @@
     <Application.Styles>
         <Fluent2Theme />
         <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+        <StyleInclude Source="avares://FinanceTracker/Styles/FinanceStyles.axaml" />
     </Application.Styles>
 </Application>

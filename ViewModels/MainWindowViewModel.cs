@@ -31,15 +31,21 @@ public partial class MainWindowViewModel : ViewModelBase
     void LoadTransactions() => Transactions = new(_db.GetAllTransactions());
 
     [RelayCommand]
+    void AddCard()
+    {
+        
+    }
+
+    [RelayCommand]
     void AddTransaction()
     {
-        if (string.IsNullOrWhiteSpace(NewAmount)) return;
-        if (!decimal.TryParse(NewAmount, out var amount)) return;
+        if (string.IsNullOrWhiteSpace(NewAmount) || string.IsNullOrWhiteSpace(NewAccount)) return;
+        if (!decimal.TryParse(NewAmount, out var amount) || !int.TryParse(NewAccount, out var account)) return;
 
         Transaction? transaction = new()
         {
+            AccountId = account,
             Date = NewDate,
-            Account = NewAccount,
             Amount = amount,
             Description = NewDescription
         };
