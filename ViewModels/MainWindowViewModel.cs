@@ -15,10 +15,10 @@ public partial class MainWindowViewModel : ViewModelBase
     public partial ObservableCollection<Transaction> Transactions { get; set; } = [];
 
     [ObservableProperty]
-    public partial string NewDate { get; set; } = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+    public partial string NewAccountId { get; set; } = "";
 
     [ObservableProperty]
-    public partial string NewAccount { get; set; } = "";
+    public partial string NewDate { get; set; } = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
 
     [ObservableProperty]
     public partial string NewAmount { get; set; } = "";
@@ -39,8 +39,8 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     void AddTransaction()
     {
-        if (string.IsNullOrWhiteSpace(NewAmount) || string.IsNullOrWhiteSpace(NewAccount)) return;
-        if (!decimal.TryParse(NewAmount, out var amount) || !int.TryParse(NewAccount, out var account)) return;
+        if (string.IsNullOrWhiteSpace(NewAmount) || string.IsNullOrWhiteSpace(NewAccountId)) return;
+        if (!decimal.TryParse(NewAmount, out var amount) || !int.TryParse(NewAccountId, out var account)) return;
 
         Transaction? transaction = new()
         {
@@ -53,9 +53,9 @@ public partial class MainWindowViewModel : ViewModelBase
         _db.AddTransaction(transaction);
         LoadTransactions();
 
+        NewDate = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
         NewAmount = "";
         NewDescription = "";
-        NewDate = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
     }
 
     [RelayCommand]

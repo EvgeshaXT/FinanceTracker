@@ -25,13 +25,25 @@ public class DatabaseService
         connection.Open();
         SqliteCommand? command = connection.CreateCommand();
         command.CommandText = @"
+            CREATE TABLE IF NOT EXISTS Categories (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Name TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS Accounts (
+                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                CategoryId INTEGER NOT NULL REFERENCES Categories(Id),
+                Name TEXT NOT NULL,
+                Balance REAL NOT NULL
+            );
+
             CREATE TABLE IF NOT EXISTS Transactions (
                 Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                AccountId INTEGER NOT NULL,
+                AccountId INTEGER NOT NULL REFERENCES Accounts(Id),
                 Date TEXT NOT NULL,
                 Amount REAL NOT NULL,
                 Description TEXT
-            )";
+            );";
 
         command.ExecuteNonQuery();
     }
