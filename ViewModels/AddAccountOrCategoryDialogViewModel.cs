@@ -55,7 +55,7 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    void AddAccountOrCategory()
+    void AddAccountOrCategory(Window window)
     {
         if (IsCategorySelected)
         {
@@ -67,9 +67,6 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
             if (categories.Any(c => string.Equals(c.Name, CategoryName))) return;
 
             _db.AddCategory(category);
-            LoadCategories();
-
-            CategoryName = "";
         }
         else if (IsAccountSelected)
         {
@@ -88,11 +85,10 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
             if (accounts.Any(a => string.Equals(a.Name, AccountName))) return;
 
             _db.AddAccount(account);
-
-            AccountName = "";
-            Balance = "";
         }
         else throw new Exception();
+
+        window.Close();
     }
 
     [RelayCommand]

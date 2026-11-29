@@ -12,9 +12,7 @@ public class DatabaseService
 
     public DatabaseService()
     {
-        string? dbPath = Path.Combine(AppContext.BaseDirectory, "finance.db");
-        _connectionString = $"Data Source={dbPath}";
-
+        _connectionString = $"Data Source=finance.db";
         InitializeDatabase();
     }
 
@@ -26,19 +24,19 @@ public class DatabaseService
         SqliteCommand? command = connection.CreateCommand();
         command.CommandText = @"
             CREATE TABLE IF NOT EXISTS Categories (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
-                Name TEXT NOT NULL
+                Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
+                Name TEXT NOT NULL UNIQUE
             );
 
             CREATE TABLE IF NOT EXISTS Accounts (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
                 CategoryId INTEGER NOT NULL REFERENCES Categories(Id),
                 Name TEXT NOT NULL,
                 Balance REAL NOT NULL
             );
 
             CREATE TABLE IF NOT EXISTS Transactions (
-                Id INTEGER PRIMARY KEY AUTOINCREMENT,
+                Id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT UNIQUE,
                 AccountId INTEGER NOT NULL REFERENCES Accounts(Id),
                 Date TEXT NOT NULL,
                 Amount REAL NOT NULL,
