@@ -74,6 +74,54 @@ public class DatabaseService
         return transactions;
     }
 
+    public List<Category> GetAllCategories()
+    {
+        List<Category> categories = [];
+
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        SqliteCommand? command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM Categories ORDER BY Id";
+        
+        using SqliteDataReader? reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            categories.Add(new Category
+            {
+                Id = reader.GetInt32(0),
+                Name = reader.GetString(1)
+            });
+        }
+
+        return categories;
+    }
+
+    public List<Account> GetAllAccounts()
+    {
+        List<Account> accounts = [];
+
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        SqliteCommand? command = connection.CreateCommand();
+        command.CommandText = "SELECT * FROM Accounts ORDER BY Id";
+        
+        using SqliteDataReader? reader = command.ExecuteReader();
+        while (reader.Read())
+        {
+            accounts.Add(new Account
+            {
+                Id = reader.GetInt32(0),
+                CategoryId = reader.GetInt32(1),
+                Name = reader.GetString(2),
+                Balance = reader.GetDecimal(3)
+            });
+        }
+
+        return accounts;
+    }
+
     public void AddTransaction(Transaction transaction)
     {
         using SqliteConnection connection = new(_connectionString);
@@ -85,6 +133,32 @@ public class DatabaseService
         command.Parameters.AddWithValue("$date", transaction.Date);
         command.Parameters.AddWithValue("$amount", transaction.Amount);
         command.Parameters.AddWithValue("$description", transaction.Description);
+
+        command.ExecuteNonQuery();
+    }
+
+    public void AddCategory(Category category)
+    {
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        SqliteCommand? command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO Categories (Name) VALUES ($name)";
+        command.Parameters.AddWithValue("$name", category.Name);
+
+        command.ExecuteNonQuery();
+    }
+
+    public void AddAccount(Account account)
+    {
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        SqliteCommand? command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO Accounts (CategoryId, Name, Balance) VALUES ($categoryId, $name, $balance)";
+        command.Parameters.AddWithValue("$categoryId", account.CategoryId);
+        command.Parameters.AddWithValue("$name", account.Name);
+        command.Parameters.AddWithValue("$balance", account.Balance);
 
         command.ExecuteNonQuery();
     }

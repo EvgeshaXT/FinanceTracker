@@ -1,17 +1,24 @@
 <Styles xmlns="https://github.com/avaloniaui">
 
-    <Style Selector="Button.add-card">
+    <Style Selector="Button">
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="18"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
         <Setter Property="HorizontalContentAlignment" Value="Center"/>
         <Setter Property="Margin" Value="10"/>
     </Style>
+    <Style Selector="Button.add-card">
+        <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.dialog">
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+    </Style>
 
     <Style Selector="ComboBox">
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="Margin" Value="10"/>
-        <Setter Property="Padding" Value="2"/>
+        <Setter Property="Padding" Value="5,2,2,2"/>
     </Style>
     <Style Selector="ComboBox.dialog">
         <Setter Property="VerticalAlignment" Value="Center"/>
@@ -54,5 +61,9 @@
         <Setter Property="FontFamily" Value="Segoe UI"/>
         <Setter Property="FontSize" Value="18"/>
         <Setter Property="Padding" Value="5"/>
+    </Style>
+    <Style Selector="TextBox.dialog">
+        <Setter Property="Height" Value="40"/>
+        <Setter Property="Margin" Value="10"/>
     </Style>
 </Styles>
