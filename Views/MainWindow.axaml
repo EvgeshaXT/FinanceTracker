@@ -82,7 +82,13 @@
 
         <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="10" HorizontalAlignment="Center">
             <TextBox Text="{Binding NewDate}" PlaceholderText="Дата" Width="150"/>
-            <TextBox Text="{Binding NewAccountId}" PlaceholderText="Счёт Id" Width="120"/>
+            <ComboBox ItemsSource="{Binding AccountItems}" SelectedItem="{Binding SelectedAccountItem}" PlaceholderText="Счёт" Width="120">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="models:Account">
+                        <TextBlock Text="{Binding Name}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
             <TextBox Text="{Binding NewAmount}" PlaceholderText="Сумма" Width="100"/>
             <TextBox Text="{Binding NewDescription}" PlaceholderText="Описание" Width="200"/>
             <Button Content="Добавить" Command="{Binding AddTransactionCommand}"/>

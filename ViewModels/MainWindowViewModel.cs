@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Models;
@@ -16,12 +17,13 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial ObservableCollection<Transaction> Transactions { get; set; } = [];
-
-    [ObservableProperty]
-    public partial string NewAccountId { get; set; } = "";
+    public ObservableCollection<Account> AccountItems { get; } = [];
 
     [ObservableProperty]
     public partial string NewDate { get; set; } = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
+
+    [ObservableProperty]
+    public partial Account? SelectedAccountItem { get; set; }
 
     [ObservableProperty]
     public partial string NewAmount { get; set; } = "";
@@ -29,26 +31,41 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     public partial string NewDescription { get; set; } = "";
 
-    public MainWindowViewModel() => LoadTransactions();
+    public MainWindowViewModel()
+    {
+        LoadTransactions();
+        LoadAccounts();
+        SelectedAccountItem = AccountItems.FirstOrDefault();
+    }
 
     void LoadTransactions() => Transactions = new(_db.GetAllTransactions());
+
+    void LoadAccounts()
+    {
+        AccountItems.Clear();
+        foreach (Account account in _db.GetAllAccounts()) AccountItems.Add(account);
+    }
 
     [RelayCommand]
     async Task OpenAddAccountOrCategoryDialog(Window owner)
     {
         AddAccountOrCategoryDialog dialog = new();
         await dialog.ShowDialog(owner);
+        
+        LoadAccounts();
+        SelectedAccountItem = AccountItems.FirstOrDefault();
     }
 
     [RelayCommand]
     void AddTransaction()
     {
-        if (string.IsNullOrWhiteSpace(NewAmount) || string.IsNullOrWhiteSpace(NewAccountId)) return;
-        if (!decimal.TryParse(NewAmount, out var amount) || !int.TryParse(NewAccountId, out var account)) return;
+        if (SelectedAccountItem is not Account selectedAccount ||
+            string.IsNullOrWhiteSpace(NewAmount) ||
+            !decimal.TryParse(NewAmount, out var amount)) return;
 
         Transaction? transaction = new()
         {
-            AccountId = account,
+            AccountId = selectedAccount.Id,
             Date = NewDate,
             Amount = amount,
             Description = NewDescription

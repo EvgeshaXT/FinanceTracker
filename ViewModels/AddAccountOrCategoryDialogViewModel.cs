@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Models;
@@ -25,7 +26,7 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
     public partial string CategoryName { get; set; } = "";
 
     [ObservableProperty]
-    public partial string Category { get; set; } = "";
+    public partial Category? SelectedCategoryItem { get; set; }
 
     [ObservableProperty]
     public partial string AccountName { get; set; } = "";
@@ -33,7 +34,25 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
     [ObservableProperty]
     public partial string Balance { get; set; } = "";
 
-    public AddAccountOrCategoryDialogViewModel() { }
+    public ObservableCollection<Category> CategoryItems { get; } = [];
+
+    public AddAccountOrCategoryDialogViewModel()
+    {
+        LoadCategories();
+        SelectedCategoryItem = CategoryItems.FirstOrDefault();
+    }
+
+    void LoadCategories()
+    {
+        CategoryItems.Clear();
+        foreach (Category category in _db.GetAllCategories()) CategoryItems.Add(category);
+    }
+
+    partial void OnSelectedItemTypeChanged(string? oldValue, string? newValue)
+    {
+        OnPropertyChanged(nameof(IsAccountSelected));
+        OnPropertyChanged(nameof(IsCategorySelected));
+    }
 
     [RelayCommand]
     void AddAccountOrCategory()
@@ -48,18 +67,19 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
             if (categories.Any(c => string.Equals(c.Name, CategoryName))) return;
 
             _db.AddCategory(category);
+            LoadCategories();
 
             CategoryName = "";
         }
         else if (IsAccountSelected)
         {
-            if (!int.TryParse(Category, out var categoryId) ||
+            if (SelectedCategoryItem is not Category selectedCategory ||
                 string.IsNullOrWhiteSpace(AccountName) ||
                 !decimal.TryParse(Balance, out var balance)) return;
 
             Account? account = new()
             {
-                CategoryId = categoryId,
+                CategoryId = selectedCategory.Id,
                 Name = AccountName,
                 Balance = balance
             };
@@ -69,16 +89,12 @@ public partial class AddAccountOrCategoryDialogViewModel : ViewModelBase
 
             _db.AddAccount(account);
 
-            Category = "";
             AccountName = "";
             Balance = "";
         }
         else throw new Exception();
     }
 
-    partial void OnSelectedItemTypeChanged(string? oldValue, string? newValue)
-    {
-        OnPropertyChanged(nameof(IsAccountSelected));
-        OnPropertyChanged(nameof(IsCategorySelected));
-    }
+    [RelayCommand]
+    static void Cancel(Window window) => window.Close();
 }

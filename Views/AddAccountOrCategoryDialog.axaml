@@ -5,27 +5,36 @@
         x:Class="FinanceTracker.Views.AddAccountOrCategoryDialog"
         x:DataType="vm:AddAccountOrCategoryDialogViewModel"
         Title="Добавить счёт или категорию"
-        Width="400" Height="500"
+        Width="400" Height="400" CanResize="False"
         WindowStartupLocation="CenterOwner">
 
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" ColumnDefinitions="Auto,*" Margin="10">
-        <Label Grid.Row="0" Grid.Column="0" Classes="dialog" Content="Добавить:" Target="{Binding #AccountOrCategory}"/>
-        <ComboBox Grid.Row="0" Grid.Column="1" Classes="dialog" ItemsSource="{Binding ItemTypes}" SelectedItem="{Binding SelectedItemType}" Name="AccountOrCategory" Width="128"/>
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" ColumnDefinitions="2*,5*" Margin="10">
+        <Label Grid.Row="0" Grid.Column="0" Classes="dialog" Content="Добавить" Target="{Binding #AccountOrCategory}"/>
+        <ComboBox Grid.Row="0" Grid.Column="1" Classes="dialog" ItemsSource="{Binding ItemTypes}" SelectedItem="{Binding SelectedItemType}" Name="AccountOrCategory"/>
 
         <!-- Категория -->
-        <Label Grid.Row="1" Grid.Column="0" Classes="dialog" Content="Название:" Target="{Binding #CategoryName}" IsVisible="{Binding IsCategorySelected}"/>
-        <TextBox Grid.Row="1" Grid.Column="1" Classes="dialog" Text="{Binding CategoryName}" Name="CategoryName" IsVisible="{Binding IsCategorySelected}"/>
+        <Label Grid.Row="1" Grid.Column="0" Classes="dialog" Content="Название" Target="{Binding #CategoryName}" IsVisible="{Binding IsCategorySelected}"/>
+        <TextBox Grid.Row="1" Grid.Column="1" Classes="dialog" Text="{Binding CategoryName}" Name="CategoryName" IsVisible="{Binding IsCategorySelected}" PlaceholderText="Название"/>
         
         <!-- Счёт -->
-        <Label Grid.Row="1" Grid.Column="0" Classes="dialog" Content="Категория:" Target="{Binding #Category}" IsVisible="{Binding IsAccountSelected}"/>
-        <TextBox Grid.Row="1" Grid.Column="1" Classes="dialog" Text="{Binding Category}" Name="Category" IsVisible="{Binding IsAccountSelected}"/>
+        <Label Grid.Row="1" Grid.Column="0" Classes="dialog" Content="Категория" Target="{Binding #Category}" IsVisible="{Binding IsAccountSelected}"/>
+        <ComboBox Grid.Row="1" Grid.Column="1" Classes="dialog" ItemsSource="{Binding CategoryItems}" SelectedItem="{Binding SelectedCategoryItem}" Name="Category" IsVisible="{Binding IsAccountSelected}">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="models:Category">
+                    <TextBlock Text="{Binding Name}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
         
-        <Label Grid.Row="2" Grid.Column="0" Classes="dialog" Content="Название:" Target="{Binding #AccountName}" IsVisible="{Binding IsAccountSelected}"/>
-        <TextBox Grid.Row="2" Grid.Column="1" Classes="dialog" Text="{Binding AccountName}" Name="AccountName" IsVisible="{Binding IsAccountSelected}"/>
+        <Label Grid.Row="2" Grid.Column="0" Classes="dialog" Content="Название" Target="{Binding #AccountName}" IsVisible="{Binding IsAccountSelected}"/>
+        <TextBox Grid.Row="2" Grid.Column="1" Classes="dialog" Text="{Binding AccountName}" Name="AccountName" IsVisible="{Binding IsAccountSelected}" PlaceholderText="Название"/>
         
-        <Label Grid.Row="3" Grid.Column="0" Classes="dialog" Content="Баланс:" Target="{Binding #Balance}" IsVisible="{Binding IsAccountSelected}"/>
-        <TextBox Grid.Row="3" Grid.Column="1" Classes="dialog" Text="{Binding Balance}" Name="Balance" IsVisible="{Binding IsAccountSelected}"/>
+        <Label Grid.Row="3" Grid.Column="0" Classes="dialog" Content="Баланс" Target="{Binding #Balance}" IsVisible="{Binding IsAccountSelected}"/>
+        <TextBox Grid.Row="3" Grid.Column="1" Classes="dialog" Text="{Binding Balance}" Name="Balance" IsVisible="{Binding IsAccountSelected}" PlaceholderText="Баланс"/>
 
-        <Button Grid.Row="4" Grid.ColumnSpan="2" Classes="dialog" Content="Добавить" Command="{Binding AddAccountOrCategoryCommand}"/>
+        <Grid Grid.Row="4" Grid.ColumnSpan="2" ColumnDefinitions="*,*">
+            <Button Grid.Column="0" Classes="dialog" Content="Добавить" Command="{Binding AddAccountOrCategoryCommand}"/>
+            <Button Grid.Column="1" Classes="dialog" Content="Отмена" Command="{Binding CancelCommand}" CommandParameter="{Binding $parent[Window]}"/>
+        </Grid>
     </Grid>
 </Window>
