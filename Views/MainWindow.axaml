@@ -58,7 +58,7 @@
                 </Grid>
             </GroupBox>
 
-            <Button Content="Добавить" Classes="add-card" Command="{Binding AddCardCommand}"/>
+            <Button Content="Добавить" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
         </StackPanel>
 
         <DataGrid Grid.Column="1" Grid.Row="0" ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True">

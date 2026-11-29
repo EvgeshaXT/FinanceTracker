@@ -3,7 +3,10 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FinanceTracker.Models;
+using FinanceTracker.Views;
 using FinanceTracker.Services;
+using System.Threading.Tasks;
+using Avalonia.Controls;
 
 namespace FinanceTracker.ViewModels;
 
@@ -31,9 +34,10 @@ public partial class MainWindowViewModel : ViewModelBase
     void LoadTransactions() => Transactions = new(_db.GetAllTransactions());
 
     [RelayCommand]
-    void AddCard()
+    async Task OpenAddAccountOrCategoryDialog(Window owner)
     {
-        
+        AddAccountOrCategoryDialog dialog = new();
+        await dialog.ShowDialog(owner);
     }
 
     [RelayCommand]

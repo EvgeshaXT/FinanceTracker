@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FinanceTracker.ViewModels"
+        xmlns:models="using:FinanceTracker.Models"
+        x:Class="FinanceTracker.Views.AddAccountOrCategoryDialog"
+        x:DataType="vm:AddAccountOrCategoryDialogViewModel"
+        Title="Добавить счёт или категорию"
+        Width="400" Height="600"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*" Margin="10">
+        <Label Grid.Row="0" Grid.Column="0" Classes="dialog" Content="Добавить:" Target="{Binding #AccountOrCategory}"/>
+        <ComboBox Grid.Row="0" Grid.Column="1" Classes="dialog" Name="AccountOrCategory" ItemsSource="{Binding ItemTypes}" SelectedItem="{Binding SelectedItemType}" Width="128"/>
+
+        
+    </Grid>
+</Window>
