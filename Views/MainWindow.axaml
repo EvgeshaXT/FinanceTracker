@@ -2,70 +2,71 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:FinanceTracker.ViewModels"
         xmlns:models="using:FinanceTracker.Models"
+        xmlns:converters="using:FinanceTracker.Converters"
         x:Class="FinanceTracker.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Трекер финансов"
         Width="1300" Height="731">
 
+    <Window.Resources>
+        <converters:IsNegativeAmountConverter x:Key="IsNegativeAmountConverter"/>
+    </Window.Resources>
+
     <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*" Margin="10">
 
-        <!-- TODO: Automate this later -->
-        <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,10,0">
-            <GroupBox Header="Карты">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="left" Text="СберБанк"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="15 468,80 ₽"/>
+        <ScrollViewer Grid.Column="0" Grid.Row="0" Margin="0,0,10,0">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding CategorySummaries}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CategorySummaryViewModel">
+                            <GroupBox Header="{Binding Name}">
+                                <StackPanel>
+                                    <ItemsControl ItemsSource="{Binding Accounts}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:AccountBalanceViewModel">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Grid.Column="0" Classes="left" Text="{Binding Name}"/>
+                                                    <TextBlock Grid.Column="1" Classes="right" Text="{Binding BalanceText}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="left" Text="Ozon Банк"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="right" Text="0,00 ₽"/>
+                                    <Separator/>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Classes="left" Text="ВТБ"/>
-                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="right" Text="4 099,73 ₽"/>
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Grid.Column="0" Classes="left" Text="Итого:"/>
+                                        <TextBlock Grid.Column="1" Classes="right" Text="{Binding TotalBalanceText}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </GroupBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
-                    <Separator Grid.Row="3" Grid.ColumnSpan="2"/>
-
-                    <TextBlock Grid.Row="4" Grid.Column="0" Classes="left" Text="Итого:"/>
-                    <TextBlock Grid.Row="4" Grid.Column="1" Classes="right" Text="19 568,53 ₽"/>
-                </Grid>
-            </GroupBox>
-            
-            <GroupBox Header="Наличка">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="left" Text="Конверт"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="5 000,00 ₽"/>
-
-                    <TextBlock Grid.Row="1" Grid.Column="0" Classes="left" Text="Кошелёк"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="right" Text="141,00 ₽"/>
-
-                    <Separator Grid.Row="2" Grid.ColumnSpan="2"/>
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Classes="left" Text="Итого:"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1" Classes="right" Text="5 141,00 ₽"/>
-                </Grid>
-            </GroupBox>
-            
-            <GroupBox Header="Накопительные счета">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="left" Text="ВТБ"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="36 487,52 ₽"/>
-                </Grid>
-            </GroupBox>
-            
             <GroupBox Header="Итого">
                 <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
                     <TextBlock Grid.Row="0" Grid.Column="0" Classes="left" Text="Общий баланс:"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="61 197,05 ₽"/>
+                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="{Binding TotalBalanceText}"/>
                 </Grid>
             </GroupBox>
 
-            <Button Content="Добавить" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
-        </StackPanel>
+            <Button Content="Добавить счёт/категорию" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
+            </StackPanel>
+        </ScrollViewer>
 
         <DataGrid Grid.Column="1" Grid.Row="0" ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Дата и время" Binding="{Binding Date}" Width="200"/>
-                <DataGridTextColumn Header="Id операции" Binding="{Binding AccountId}" Width="120"/>
-                <DataGridTextColumn Header="Операция" Binding="{Binding Amount}" Width="120"/>
+                <DataGridTextColumn Header="Дата и время" Binding="{Binding Date}" Width="180"/>
+                <DataGridTextColumn Header="Id операции" Binding="{Binding Id}" Width="160"/>
+                <DataGridTemplateColumn Header="Операция" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate x:DataType="models:Transaction">
+                            <TextBlock Text="{Binding Amount, StringFormat='{}{0:N2} ₽'}"
+                                       Classes.negative="{Binding Amount, Converter={StaticResource IsNegativeAmountConverter}}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
                 <DataGridTemplateColumn Header="Действие" Width="130">
                     <DataGridTemplateColumn.CellTemplate>

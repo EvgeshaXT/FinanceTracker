@@ -30,6 +30,14 @@
     <Style Selector="DataGrid">
         <Setter Property="Margin" Value="10"/>
     </Style>
+    <Style Selector="DataGridCell">
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
 
     <Style Selector="GroupBox">
         <Setter Property="Margin" Value="10"/>
@@ -58,6 +66,9 @@
     </Style>
     <Style Selector="TextBlock.right">
         <Setter Property="HorizontalAlignment" Value="Right"/>
+    </Style>
+    <Style Selector="TextBlock.negative">
+        <Setter Property="Foreground" Value="Red"/>
     </Style>
 
     <Style Selector="TextBox">

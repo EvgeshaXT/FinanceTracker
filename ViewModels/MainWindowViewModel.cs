@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -17,7 +18,12 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial ObservableCollection<Transaction> Transactions { get; set; } = [];
+
     public ObservableCollection<Account> AccountItems { get; } = [];
+    public ObservableCollection<CategorySummaryViewModel> CategorySummaries { get; } = [];
+
+    [ObservableProperty]
+    public partial string TotalBalanceText { get; set; } = "0,00 ₽";
 
     [ObservableProperty]
     public partial string NewDate { get; set; } = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
@@ -35,15 +41,27 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         LoadTransactions();
         LoadAccounts();
-        SelectedAccountItem = AccountItems.FirstOrDefault();
     }
 
     void LoadTransactions() => Transactions = new(_db.GetAllTransactions());
 
     void LoadAccounts()
     {
+        List<Account> accounts = _db.GetAllAccounts();
+        int? selectedAccountId = SelectedAccountItem?.Id;
+
         AccountItems.Clear();
-        foreach (Account account in _db.GetAllAccounts()) AccountItems.Add(account);
+        foreach (Account account in accounts) AccountItems.Add(account);
+
+        SelectedAccountItem = AccountItems.FirstOrDefault(account => account.Id == selectedAccountId)
+            ?? AccountItems.FirstOrDefault();
+
+        CategorySummaries.Clear();
+        foreach (Category category in _db.GetAllCategories())
+            CategorySummaries.Add(new CategorySummaryViewModel(category, accounts));
+
+        decimal total = accounts.Sum(account => account.Balance);
+        TotalBalanceText = $"{total:N2} ₽";
     }
 
     [RelayCommand]
@@ -53,7 +71,6 @@ public partial class MainWindowViewModel : ViewModelBase
         await dialog.ShowDialog(owner);
         
         LoadAccounts();
-        SelectedAccountItem = AccountItems.FirstOrDefault();
     }
 
     [RelayCommand]
@@ -73,6 +90,7 @@ public partial class MainWindowViewModel : ViewModelBase
 
         _db.AddTransaction(transaction);
         LoadTransactions();
+        LoadAccounts();
 
         NewDate = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
         NewAmount = "";
@@ -84,5 +102,6 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         _db.DeleteTransaction(transaction.Id);
         LoadTransactions();
+        LoadAccounts();
     }
 }

@@ -125,7 +125,10 @@ public class DatabaseService
         using SqliteConnection connection = new(_connectionString);
 
         connection.Open();
-        SqliteCommand? command = connection.CreateCommand();
+        using SqliteTransaction dbTransaction = connection.BeginTransaction();
+
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = dbTransaction;
         command.CommandText = "INSERT INTO Transactions (AccountId, Date, Amount, Description) VALUES ($accountId, $date, $amount, $description)";
         command.Parameters.AddWithValue("$accountId", transaction.AccountId);
         command.Parameters.AddWithValue("$date", transaction.Date);
@@ -133,6 +136,17 @@ public class DatabaseService
         command.Parameters.AddWithValue("$description", transaction.Description);
 
         command.ExecuteNonQuery();
+
+        using SqliteCommand updateBalanceCommand = connection.CreateCommand();
+        updateBalanceCommand.Transaction = dbTransaction;
+        updateBalanceCommand.CommandText = "UPDATE Accounts SET Balance = Balance + $amount WHERE Id = $accountId";
+        updateBalanceCommand.Parameters.AddWithValue("$amount", transaction.Amount);
+        updateBalanceCommand.Parameters.AddWithValue("$accountId", transaction.AccountId);
+
+        if (updateBalanceCommand.ExecuteNonQuery() != 1)
+            throw new InvalidOperationException($"Account with ID {transaction.AccountId} was not found.");
+
+        dbTransaction.Commit();
     }
 
     public void AddCategory(Category category)
@@ -166,10 +180,44 @@ public class DatabaseService
         using SqliteConnection connection = new(_connectionString);
 
         connection.Open();
-        SqliteCommand? command = connection.CreateCommand();
-        command.CommandText = "DELETE FROM Transactions WHERE Id = $id";
-        command.Parameters.AddWithValue("$id", id);
         
-        command.ExecuteNonQuery();
+        using SqliteTransaction dbTransaction = connection.BeginTransaction();
+
+        int accountId;
+        decimal amount;
+
+        using (SqliteCommand selectCommand = connection.CreateCommand())
+        {
+            selectCommand.Transaction = dbTransaction;
+            selectCommand.CommandText = "SELECT AccountId, Amount FROM Transactions WHERE Id = $id";
+            selectCommand.Parameters.AddWithValue("$id", id);
+
+            using SqliteDataReader reader = selectCommand.ExecuteReader();
+            if (!reader.Read())
+            {
+                dbTransaction.Commit();
+                return;
+            }
+
+            accountId = reader.GetInt32(0);
+            amount = reader.GetDecimal(1);
+        }
+
+        using SqliteCommand deleteCommand = connection.CreateCommand();
+        deleteCommand.Transaction = dbTransaction;
+        deleteCommand.CommandText = "DELETE FROM Transactions WHERE Id = $id";
+        deleteCommand.Parameters.AddWithValue("$id", id);
+        deleteCommand.ExecuteNonQuery();
+
+        using SqliteCommand updateBalanceCommand = connection.CreateCommand();
+        updateBalanceCommand.Transaction = dbTransaction;
+        updateBalanceCommand.CommandText = "UPDATE Accounts SET Balance = Balance - $amount WHERE Id = $accountId";
+        updateBalanceCommand.Parameters.AddWithValue("$amount", amount);
+        updateBalanceCommand.Parameters.AddWithValue("$accountId", accountId);
+
+        if (updateBalanceCommand.ExecuteNonQuery() != 1)
+            throw new InvalidOperationException($"Account with ID {accountId} was not found.");
+
+        dbTransaction.Commit();
     }
 }
