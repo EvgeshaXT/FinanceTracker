@@ -6,7 +6,8 @@
         x:Class="FinanceTracker.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Title="Трекер финансов"
-        Width="1536" Height="864">
+        Width="1536" Height="864"
+        Icon="/Assets/icon.ico">
 
     <Window.Resources>
         <converters:IsNegativeAmountConverter x:Key="IsNegativeAmountConverter"/>
