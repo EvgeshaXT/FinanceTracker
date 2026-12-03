@@ -9,6 +9,8 @@ using FinanceTracker.Views;
 using FinanceTracker.Services;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 
 namespace FinanceTracker.ViewModels;
 
@@ -70,6 +72,44 @@ public partial class MainWindowViewModel : ViewModelBase
         await dialog.ShowDialog(owner);
         
         LoadAccounts();
+    }
+
+    [RelayCommand]
+    async Task DeleteCategory(int categoryId)
+    {
+        CategoriesViewModel? category = Categories.FirstOrDefault(item => item.Id == categoryId)
+            ?? throw new InvalidOperationException($"Category with ID {categoryId} was not found.");
+
+        string message = $"Удалить категорию «{category.Name}», все её счета и операции?";
+        if (!await ConfirmDelete(message)) return;
+
+        _db.DeleteCategory(categoryId);
+        LoadTransactions();
+        LoadAccounts();
+    }
+
+    [RelayCommand]
+    async Task DeleteAccount(int accountId)
+    {
+        Account? account = AccountItems.FirstOrDefault(item => item.Id == accountId)
+            ?? throw new InvalidOperationException($"Account with ID {accountId} was not found.");
+            
+        string message = $"Удалить счёт «{account.Name}» и все его операции?";
+        if (!await ConfirmDelete(message)) return;
+
+        _db.DeleteAccount(accountId);
+        LoadTransactions();
+        LoadAccounts();
+    }
+
+    async Task<bool> ConfirmDelete(string message)
+    {
+        if (Application.Current?.ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime
+            { MainWindow: { } owner })
+            throw new InvalidOperationException("The main window is not available.");
+
+        ConfirmDeleteDialog dialog = new(message);
+        return await dialog.ShowDialog<bool>(owner);
     }
 
     [RelayCommand]

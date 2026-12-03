@@ -8,11 +8,13 @@ namespace FinanceTracker.ViewModels;
 public class CategoriesViewModel
 {
     internal ObservableCollection<AccountBalanceViewModel> Accounts { get; }
+    internal int Id { get; }
     internal string Name { get; }
     internal string TotalBalanceText { get; }
 
     public CategoriesViewModel(Category category, List<Account> accounts)
     {
+        Id = category.Id;
         Name = category.Name;
 
         Account[] categoryAccounts = [.. accounts.Where(account => account.CategoryId == category.Id)];

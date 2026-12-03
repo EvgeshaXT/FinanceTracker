@@ -220,4 +220,54 @@ public class DatabaseService
 
         dbTransaction.Commit();
     }
+
+    public void DeleteCategory(int id)
+    {
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        using SqliteTransaction dbTransaction = connection.BeginTransaction();
+
+        using SqliteCommand deleteTransactionsCommand = connection.CreateCommand();
+        deleteTransactionsCommand.Transaction = dbTransaction;
+        deleteTransactionsCommand.CommandText = @"DELETE FROM Transactions WHERE AccountId IN (SELECT Id FROM Accounts WHERE CategoryId = $id)";
+        deleteTransactionsCommand.Parameters.AddWithValue("$id", id);
+        deleteTransactionsCommand.ExecuteNonQuery();
+
+        using SqliteCommand deleteAccountsCommand = connection.CreateCommand();
+        deleteAccountsCommand.Transaction = dbTransaction;
+        deleteAccountsCommand.CommandText = "DELETE FROM Accounts WHERE CategoryId = $id";
+        deleteAccountsCommand.Parameters.AddWithValue("$id", id);
+        deleteAccountsCommand.ExecuteNonQuery();
+
+        using SqliteCommand deleteCategoryCommand = connection.CreateCommand();
+        deleteCategoryCommand.Transaction = dbTransaction;
+        deleteCategoryCommand.CommandText = "DELETE FROM Categories WHERE Id = $id";
+        deleteCategoryCommand.Parameters.AddWithValue("$id", id);
+        deleteCategoryCommand.ExecuteNonQuery();
+
+        dbTransaction.Commit();
+    }
+
+    public void DeleteAccount(int id)
+    {
+        using SqliteConnection connection = new(_connectionString);
+
+        connection.Open();
+        using SqliteTransaction dbTransaction = connection.BeginTransaction();
+
+        using SqliteCommand deleteTransactionsCommand = connection.CreateCommand();
+        deleteTransactionsCommand.Transaction = dbTransaction;
+        deleteTransactionsCommand.CommandText = "DELETE FROM Transactions WHERE AccountId = $id";
+        deleteTransactionsCommand.Parameters.AddWithValue("$id", id);
+        deleteTransactionsCommand.ExecuteNonQuery();
+
+        using SqliteCommand deleteAccountCommand = connection.CreateCommand();
+        deleteAccountCommand.Transaction = dbTransaction;
+        deleteAccountCommand.CommandText = "DELETE FROM Accounts WHERE Id = $id";
+        deleteAccountCommand.Parameters.AddWithValue("$id", id);
+        deleteAccountCommand.ExecuteNonQuery();
+
+        dbTransaction.Commit();
+    }
 }

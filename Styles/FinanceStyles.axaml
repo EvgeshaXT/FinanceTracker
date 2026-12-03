@@ -15,6 +15,12 @@
         <Setter Property="Margin" Value="10"/>
         <Setter Property="VerticalAlignment" Value="Bottom"/>
     </Style>
+    <Style Selector="Button.delete-icon">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Padding" Value="2"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
 
     <Style Selector="ComboBox">
         <Setter Property="FontSize" Value="16"/>
@@ -81,4 +87,5 @@
     <Style Selector="TextBox.dialog">
         <Setter Property="Margin" Value="10"/>
     </Style>
+    
 </Styles>

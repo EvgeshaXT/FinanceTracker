@@ -1,0 +1,16 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="FinanceTracker.Views.ConfirmDeleteDialog"
+        Title="Подтверждение удаления"
+        Width="420" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="16" Spacing="12">
+        <TextBlock x:Name="DeleteMessage" TextWrapping="Wrap"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+            <Button Content="Отмена" Click="Cancel_Click"/>
+            <Button Content="Удалить" Foreground="Red" Click="Confirm_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

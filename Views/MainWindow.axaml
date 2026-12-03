@@ -7,6 +7,7 @@
         x:DataType="vm:MainWindowViewModel"
         Title="Трекер финансов"
         Width="1536" Height="864"
+        WindowStartupLocation="CenterOwner"
         Icon="/Assets/icon.ico">
 
     <Window.Resources>
@@ -19,13 +20,24 @@
                 <ItemsControl ItemsSource="{Binding Categories}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate x:DataType="vm:CategoriesViewModel">
-                            <GroupBox Header="{Binding Name}">
+                            <GroupBox>
+                                <GroupBox.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Text="{Binding Name}"/>
+                                        <Button Content="🗑" Classes="delete-icon"
+                                            Command="{Binding $parent[Window].DataContext.DeleteCategoryCommand}" CommandParameter="{Binding Id}"/>
+                                    </StackPanel>
+                                </GroupBox.Header>
                                 <StackPanel>
                                     <ItemsControl ItemsSource="{Binding Accounts}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:AccountBalanceViewModel">
                                                 <Grid ColumnDefinitions="*,Auto">
-                                                    <TextBlock Grid.Column="0" Classes="left" Text="{Binding Name}"/>
+                                                    <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="5">
+                                                        <TextBlock Text="{Binding Name}"/>
+                                                        <Button Content="🗑" Classes="delete-icon"
+                                                            Command="{Binding $parent[Window].DataContext.DeleteAccountCommand}" CommandParameter="{Binding Id}"/>
+                                                    </StackPanel>
                                                     <TextBlock Grid.Column="1" Classes="right" Text="{Binding BalanceText}"/>
                                                 </Grid>
                                             </DataTemplate>
