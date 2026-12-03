@@ -22,7 +22,7 @@
                         <DataTemplate x:DataType="vm:CategoriesViewModel">
                             <GroupBox>
                                 <GroupBox.Header>
-                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                    <StackPanel Orientation="Horizontal" Spacing="5">
                                         <TextBlock Text="{Binding Name}"/>
                                         <Button Content="🗑" Classes="delete-icon"
                                             Command="{Binding $parent[Window].DataContext.DeleteCategoryCommand}" CommandParameter="{Binding Id}"/>
@@ -69,9 +69,10 @@
 
         <DataGrid Grid.Column="1" Grid.Row="0" ItemsSource="{Binding Transactions}" AutoGenerateColumns="False" IsReadOnly="True">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Дата и время" Binding="{Binding Date}" Width="180"/>
-                <DataGridTextColumn Header="Id операции" Binding="{Binding Id}" Width="160"/>
-                <DataGridTemplateColumn Header="Операция" Width="140">
+                <DataGridTextColumn Header="Дата и время" Binding="{Binding Date}"/>
+                <DataGridTextColumn Header="Id операции" Binding="{Binding Id}"/>
+                <DataGridTextColumn Header="Счёт" Binding="{Binding AccountName}"/>
+                <DataGridTemplateColumn Header="Операция">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="models:Transaction">
                             <TextBlock Text="{Binding Amount, StringFormat='{}{0:N2} ₽'}"
@@ -80,13 +81,10 @@
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
                 <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
-                <DataGridTemplateColumn Header="Действие" Width="130">
+                <DataGridTemplateColumn Header="Действие">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="models:Transaction">
-                            <Button Content="Удалить"
-                                    Command="{Binding $parent[Window].DataContext.DeleteTransactionCommand}"
-                                    CommandParameter="{Binding}"
-                                    Foreground="Red"/>
+                            <Button Content="Удалить" Foreground="Red" Command="{Binding $parent[Window].DataContext.DeleteTransactionCommand}" CommandParameter="{Binding}"/>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
@@ -95,7 +93,7 @@
 
         <StackPanel Grid.Column="1" Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="10" HorizontalAlignment="Center">
             <TextBox Text="{Binding NewDate}" PlaceholderText="Дата" Width="150"/>
-            <ComboBox ItemsSource="{Binding AccountItems}" SelectedItem="{Binding SelectedAccountItem}" PlaceholderText="Счёт">
+            <ComboBox ItemsSource="{Binding AccountItems}" SelectedItem="{Binding SelectedAccountItem}" PlaceholderText="Создайте счёт...">
                 <ComboBox.ItemTemplate>
                     <DataTemplate x:DataType="models:Account">
                         <TextBlock Text="{Binding Name}"/>

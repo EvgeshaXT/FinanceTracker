@@ -54,7 +54,10 @@ public class DatabaseService
 
         connection.Open();
         SqliteCommand? command = connection.CreateCommand();
-        command.CommandText = "SELECT * FROM Transactions ORDER BY Id DESC";
+        command.CommandText = @"SELECT T.Id, T.AccountId, T.Date, T.Amount, T.Description, A.Name
+                                FROM Transactions T
+                                JOIN Accounts A ON A.Id = T.AccountId
+                                ORDER BY T.Id DESC";
 
         using SqliteDataReader? reader = command.ExecuteReader();
         while (reader.Read())
@@ -65,7 +68,8 @@ public class DatabaseService
                 AccountId = reader.GetInt32(1),
                 Date = reader.GetString(2),
                 Amount = reader.GetDecimal(3),
-                Description = reader.IsDBNull(4) ? null : reader.GetString(4)
+                Description = reader.IsDBNull(4) ? null : reader.GetString(4),
+                AccountName = reader.GetString(5)
             });
         }
 

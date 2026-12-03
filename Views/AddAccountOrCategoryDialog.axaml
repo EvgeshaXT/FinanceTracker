@@ -19,7 +19,7 @@
         
         <!-- Счёт -->
         <Label Grid.Row="1" Grid.Column="0" Classes="dialog" Content="Категория" Target="{Binding #Category}" IsVisible="{Binding IsAccountSelected}"/>
-        <ComboBox Grid.Row="1" Grid.Column="1" Classes="dialog" ItemsSource="{Binding CategoryItems}" SelectedItem="{Binding SelectedCategoryItem}" Name="Category" IsVisible="{Binding IsAccountSelected}">
+        <ComboBox Grid.Row="1" Grid.Column="1" Classes="dialog" Name="Category" PlaceholderText="Создайте категорию..." ItemsSource="{Binding CategoryItems}" SelectedItem="{Binding SelectedCategoryItem}" IsVisible="{Binding IsAccountSelected}">
             <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="models:Category">
                     <TextBlock Text="{Binding Name}"/>
