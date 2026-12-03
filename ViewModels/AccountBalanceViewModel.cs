@@ -2,14 +2,8 @@ using FinanceTracker.Models;
 
 namespace FinanceTracker.ViewModels;
 
-public class AccountBalanceViewModel
+internal class AccountBalanceViewModel(Account account)
 {
-    public string Name { get; }
-    public string BalanceText { get; }
-
-    public AccountBalanceViewModel(Account account)
-    {
-        Name = account.Name;
-        BalanceText = $"{account.Balance:N2} ₽";
-    }
+    internal string Name { get; } = account.Name;
+    internal string BalanceText { get; } = $"{account.Balance:N2} ₽";
 }

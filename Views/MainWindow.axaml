@@ -13,12 +13,11 @@
     </Window.Resources>
 
     <Grid RowDefinitions="*,Auto" ColumnDefinitions="Auto,*" Margin="10">
-
-        <ScrollViewer Grid.Column="0" Grid.Row="0" Margin="0,0,10,0">
+        <ScrollViewer Grid.Column="0" Grid.RowSpan="2" Margin="0,0,10,0">
             <StackPanel>
-                <ItemsControl ItemsSource="{Binding CategorySummaries}">
+                <ItemsControl ItemsSource="{Binding Categories}">
                     <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:CategorySummaryViewModel">
+                        <DataTemplate x:DataType="vm:CategoriesViewModel">
                             <GroupBox Header="{Binding Name}">
                                 <StackPanel>
                                     <ItemsControl ItemsSource="{Binding Accounts}">
@@ -35,7 +34,7 @@
                                     <Separator/>
 
                                     <Grid ColumnDefinitions="*,Auto">
-                                        <TextBlock Grid.Column="0" Classes="left" Text="Итого:"/>
+                                        <TextBlock Grid.Column="0" Classes="left" Text="Итого"/>
                                         <TextBlock Grid.Column="1" Classes="right" Text="{Binding TotalBalanceText}"/>
                                     </Grid>
                                 </StackPanel>
@@ -44,14 +43,14 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-            <GroupBox Header="Итого">
-                <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto">
-                    <TextBlock Grid.Row="0" Grid.Column="0" Classes="left" Text="Общий баланс:"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" Classes="right" Text="{Binding TotalBalanceText}"/>
-                </Grid>
-            </GroupBox>
+                <GroupBox Header="Итого">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Column="0" Classes="left" Text="Общий баланс"/>
+                        <TextBlock Grid.Column="1" Classes="right" Text="{Binding GeneralBalanceText}"/>
+                    </Grid>
+                </GroupBox>
 
-            <Button Content="Добавить счёт/категорию" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
+                <Button Content="Добавить счёт/категорию" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
             </StackPanel>
         </ScrollViewer>
 

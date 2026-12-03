@@ -14,16 +14,15 @@ namespace FinanceTracker.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    readonly DatabaseService _db = new();
+    readonly DatabaseService _db;
+    public ObservableCollection<CategoriesViewModel> Categories { get; } = [];
+    public ObservableCollection<Account> AccountItems { get; } = [];
 
     [ObservableProperty]
     public partial ObservableCollection<Transaction> Transactions { get; set; } = [];
-
-    public ObservableCollection<Account> AccountItems { get; } = [];
-    public ObservableCollection<CategorySummaryViewModel> CategorySummaries { get; } = [];
-
+    
     [ObservableProperty]
-    public partial string TotalBalanceText { get; set; } = "0,00 ₽";
+    public partial string GeneralBalanceText { get; set; } = "0,00 ₽";
 
     [ObservableProperty]
     public partial string NewDate { get; set; } = DateTime.Now.ToString("dd.MM.yyyy HH:mm");
@@ -37,8 +36,9 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty]
     public partial string NewDescription { get; set; } = "";
 
-    public MainWindowViewModel()
+    public MainWindowViewModel(DatabaseService databaseService)
     {
+        _db = databaseService;
         LoadTransactions();
         LoadAccounts();
     }
@@ -56,12 +56,11 @@ public partial class MainWindowViewModel : ViewModelBase
         SelectedAccountItem = AccountItems.FirstOrDefault(account => account.Id == selectedAccountId)
             ?? AccountItems.FirstOrDefault();
 
-        CategorySummaries.Clear();
-        foreach (Category category in _db.GetAllCategories())
-            CategorySummaries.Add(new CategorySummaryViewModel(category, accounts));
+        Categories.Clear();
+        foreach (Category category in _db.GetAllCategories()) Categories.Add(new CategoriesViewModel(category, accounts));
 
         decimal total = accounts.Sum(account => account.Balance);
-        TotalBalanceText = $"{total:N2} ₽";
+        GeneralBalanceText = $"{total:N2} ₽";
     }
 
     [RelayCommand]
