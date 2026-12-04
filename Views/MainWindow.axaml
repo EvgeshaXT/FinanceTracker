@@ -64,6 +64,7 @@
                 </GroupBox>
 
                 <Button Content="Добавить счёт/категорию" Classes="add-card" Command="{Binding OpenAddAccountOrCategoryDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
+                <Button Content="О программе" Classes="add-card" Command="{Binding OpenAboutDialogCommand}" CommandParameter="{Binding $parent[Window]}"/>
             </StackPanel>
         </ScrollViewer>
 

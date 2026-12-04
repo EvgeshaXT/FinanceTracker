@@ -75,6 +75,13 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    static async Task OpenAboutDialog(Window owner)
+    {
+        AboutDialog dialog = new();
+        await dialog.ShowDialog(owner);
+    }
+
+    [RelayCommand]
     async Task DeleteCategory(int categoryId)
     {
         CategoriesViewModel? category = Categories.FirstOrDefault(item => item.Id == categoryId)

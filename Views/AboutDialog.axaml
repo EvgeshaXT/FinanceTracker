@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FinanceTracker.ViewModels"
+        x:Class="FinanceTracker.Views.AboutDialog"
+        x:DataType="vm:AboutDialogViewModel"
+        Title="О программе"
+        Width="500" SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="16" Spacing="12">
+        <TextBlock Text="Программа для управления личными финансами" TextWrapping="Wrap"/>
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="8">
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Версия:"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Version}"/>
+
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Автор:"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Author}"/>
+
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="Email:"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Email}"/>
+
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="GitHub:"/>
+            <HyperlinkButton Grid.Row="3" Grid.Column="1" Content="{Binding GitHub}" NavigateUri="{Binding GitHubUri}"/>
+        </Grid>
+    </StackPanel>
+</Window>
